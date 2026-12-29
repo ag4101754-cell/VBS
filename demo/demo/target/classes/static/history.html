@@ -1,0 +1,863 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History | VBS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --text: #172033;
+            --muted: #7b8497;
+            --primary: #5b5ce2;
+            --border: #e9edf4;
+            --green: #0c9b68;
+            --red: #e34b59;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            padding: 20px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .logo span {
+            color: #172033;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .user-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #eeedff;
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 22px;
+        }
+
+        .top-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .top-section h1 {
+            font-size: 29px;
+            font-weight: 800;
+        }
+
+        .top-section p {
+            color: var(--muted);
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .refresh-btn {
+            background: var(--primary);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 11px;
+            transition: .2s;
+        }
+
+        .refresh-btn:hover {
+            background: #4445c4;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 23px;
+            border-radius: 17px;
+            border: 1px solid var(--border);
+            box-shadow: 0 5px 20px rgba(30, 40, 80, .035);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            background: #f0efff;
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: #e7f8f0;
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background: #fff0f0;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 25px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .balance-card {
+            background: linear-gradient(120deg, #5657dc, #8582f5);
+            color: white;
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 25px rgba(91, 92, 226, .2);
+        }
+
+        .balance-label {
+            opacity: .85;
+            font-size: 14px;
+        }
+
+        .balance-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .history-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(30, 40, 80, .035);
+        }
+
+        .history-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            gap: 12px;
+        }
+
+        .history-heading h2 {
+            font-size: 20px;
+        }
+
+        .count {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 180px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+        }
+
+        select {
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            background: white;
+            font-family: inherit;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        thead {
+            background: #f8f9fc;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 11px;
+            text-align: left;
+            padding: 15px 12px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+        }
+
+        td {
+            padding: 17px 12px;
+            border-bottom: 1px solid #f0f1f5;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #fafaff;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .transaction-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .credit-bg {
+            background: #e5f8ef;
+        }
+
+        .debit-bg {
+            background: #fff0f0;
+        }
+
+        .transaction-name {
+            font-weight: 700;
+        }
+
+        .transaction-date {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .amount-credit {
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        .amount-debit {
+            color: var(--red);
+            font-weight: 800;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-credit {
+            background: #e5f8ef;
+            color: var(--green);
+        }
+
+        .status-debit {
+            background: #fff0f0;
+            color: var(--red);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 55px 15px;
+            color: var(--muted);
+        }
+
+        .empty-icon {
+            font-size: 42px;
+            margin-bottom: 13px;
+        }
+
+        .empty h3 {
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .message {
+            display: none;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .error {
+            display: block;
+            color: #bd2634;
+            background: #fff0f0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 35px;
+            color: var(--muted);
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 30px 10px;
+        }
+
+        @media(max-width: 700px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .top-section {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .top-section h1 {
+                font-size: 24px;
+            }
+
+            .container {
+                margin-top: 25px;
+            }
+
+            .history-card {
+                padding: 16px;
+            }
+
+            .balance-value {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">VBS<span> BANK</span></div>
+
+    <div class="header-right">
+        <span>My Account</span>
+        <div class="user-icon">👤</div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="top-section">
+        <div>
+            <h1>📜 Transaction History</h1>
+            <p>Track all your deposits, withdrawals and transfers.</p>
+        </div>
+
+        <button class="refresh-btn" onclick="loadHistory()">
+            🔄 Refresh
+        </button>
+    </section>
+
+    <section class="balance-card">
+        <div class="balance-label">💳 Available Account Balance</div>
+        <div class="balance-value" id="currentBalance">₹0.00</div>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Transactions</span>
+                <div class="stat-icon">📊</div>
+            </div>
+            <div class="stat-value" id="totalTransactions">0</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Deposits</span>
+                <div class="stat-icon">💰</div>
+            </div>
+            <div class="stat-value" id="totalDeposits">₹0.00</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Withdrawals</span>
+                <div class="stat-icon">🏧</div>
+            </div>
+            <div class="stat-value" id="totalWithdrawals">₹0.00</div>
+        </div>
+
+    </section>
+
+    <section class="history-card">
+
+        <div class="history-heading">
+            <h2>Recent Activity</h2>
+            <span class="count" id="recordCount">0 records</span>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="controls">
+
+            <div class="search-box">
+                <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="🔍 Search transactions..."
+                        oninput="renderHistory()"
+                >
+            </div>
+
+            <select id="filterType" onchange="renderHistory()">
+                <option value="ALL">All Transactions</option>
+                <option value="DEPOSIT">Deposits</option>
+                <option value="WITHDRAWAL">Withdrawals</option>
+                <option value="TRANSFER">Transfers</option>
+            </select>
+
+            <select id="sortOrder" onchange="renderHistory()">
+                <option value="NEWEST">Newest First</option>
+                <option value="OLDEST">Oldest First</option>
+            </select>
+
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Transaction</th>
+                    <th>Transaction ID</th>
+                    <th>Amount</th>
+                    <th>Balance After</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+
+                <tbody id="historyBody">
+                <tr>
+                    <td colspan="5" class="loading">
+                        Loading transactions... ⏳
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 VBS Bank · Virtual Banking System 🔐
+</footer>
+
+<script>
+    const API_URL = "http://localhost:8081";
+
+    const params = new URLSearchParams(window.location.search);
+    const userId = params.get("id");
+
+    let allTransactions = [];
+
+    function formatMoney(amount) {
+        const number = Number(amount);
+
+        if (!Number.isFinite(number)) return "₹0.00";
+
+        return number.toLocaleString("en-IN", {
+            style: "currency",
+            currency: "INR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function showError(message) {
+        const box = document.getElementById("message");
+        box.textContent = "⚠️ " + message;
+        box.className = "message error";
+    }
+
+    function hideError() {
+        const box = document.getElementById("message");
+        box.textContent = "";
+        box.className = "message";
+    }
+
+    function getTransactionType(transaction) {
+        const description = String(transaction.description || "").toLowerCase();
+
+        if (description.includes("deposit")) return "DEPOSIT";
+
+        if (description.includes("withdraw")) return "WITHDRAWAL";
+
+        if (
+            description.includes("sent to") ||
+            description.includes("received from") ||
+            description.includes("receive from") ||
+            description.includes("send to")
+        ) {
+            return "TRANSFER";
+        }
+
+        return "OTHER";
+    }
+
+    function getTransactionDetails(transaction) {
+        const type = getTransactionType(transaction);
+
+        if (type === "DEPOSIT") {
+            return {
+                name: "Money Deposited",
+                icon: "💰",
+                direction: "CREDIT"
+            };
+        }
+
+        if (type === "WITHDRAWAL") {
+            return {
+                name: "Money Withdrawn",
+                icon: "🏧",
+                direction: "DEBIT"
+            };
+        }
+
+        if (type === "TRANSFER") {
+            const description = String(transaction.description || "").toLowerCase();
+
+            if (
+                description.includes("received from") ||
+                description.includes("receive from")
+            ) {
+                return {
+                    name: "Money Received",
+                    icon: "📥",
+                    direction: "CREDIT"
+                };
+            }
+
+            return {
+                name: "Money Sent",
+                icon: "📤",
+                direction: "DEBIT"
+            };
+        }
+
+        return {
+            name: transaction.description || "Transaction",
+            icon: "💳",
+            direction: "UNKNOWN"
+        };
+    }
+
+    function formatDate(dateValue) {
+        if (!dateValue) return "Date unavailable";
+
+        const date = new Date(dateValue);
+
+        if (Number.isNaN(date.getTime())) return "Invalid date";
+
+        return date.toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    async function loadBalance() {
+        const response = await fetch(`${API_URL}/get-details/${userId}`);
+
+        if (!response.ok) {
+            throw new Error("Could not load account balance.");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("currentBalance").textContent =
+            formatMoney(data.balance);
+    }
+
+    async function loadHistory() {
+        hideError();
+
+        if (!userId || !/^\d+$/.test(userId)) {
+            showError("User ID is missing or invalid. Please log in again.");
+            document.getElementById("historyBody").innerHTML = "";
+            return;
+        }
+
+        document.getElementById("historyBody").innerHTML = `
+        <tr>
+            <td colspan="5" class="loading">Loading transactions... ⏳</td>
+        </tr>
+    `;
+
+        try {
+            const results = await Promise.allSettled([
+                loadBalance(),
+                fetch(`${API_URL}/passbook/${userId}`)
+            ]);
+
+            if (results[0].status === "rejected") {
+                console.error("Balance error:", results[0].reason);
+            }
+
+            if (results[1].status === "rejected") {
+                throw new Error("Unable to connect to the transaction API.");
+            }
+
+            const response = results[1].value;
+
+            if (!response.ok) {
+                throw new Error(`Passbook API error: HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (!Array.isArray(data)) {
+                throw new Error("Unexpected response from Passbook API.");
+            }
+
+            allTransactions = data;
+
+            renderHistory();
+
+        } catch (error) {
+            console.error(error);
+            showError(error.message || "Something went wrong.");
+
+            document.getElementById("historyBody").innerHTML = `
+            <tr>
+                <td colspan="5" class="empty">
+                    Unable to load transactions.
+                </td>
+            </tr>
+        `;
+        }
+    }
+
+    function renderHistory() {
+        const body = document.getElementById("historyBody");
+
+        const search = document.getElementById("searchInput")
+            .value.toLowerCase();
+
+        const filter = document.getElementById("filterType").value;
+        const sort = document.getElementById("sortOrder").value;
+
+        let filtered = allTransactions.filter(transaction => {
+            const type = getTransactionType(transaction);
+
+            const description = String(
+                transaction.description || ""
+            ).toLowerCase();
+
+            const matchesSearch =
+                description.includes(search) ||
+                String(transaction.id || "").includes(search);
+
+            const matchesFilter =
+                filter === "ALL" || filter === type;
+
+            return matchesSearch && matchesFilter;
+        });
+
+        filtered.sort((a, b) => {
+            if (sort === "NEWEST") {
+                return Number(b.id || 0) - Number(a.id || 0);
+            }
+
+            return Number(a.id || 0) - Number(b.id || 0);
+        });
+
+        document.getElementById("totalTransactions").textContent =
+            allTransactions.length;
+
+        let deposits = 0;
+        let withdrawals = 0;
+
+        allTransactions.forEach(transaction => {
+            const amount = Number(transaction.amount) || 0;
+            const type = getTransactionType(transaction);
+
+            if (type === "DEPOSIT") deposits += amount;
+            if (type === "WITHDRAWAL") withdrawals += amount;
+        });
+
+        document.getElementById("totalDeposits").textContent =
+            formatMoney(deposits);
+
+        document.getElementById("totalWithdrawals").textContent =
+            formatMoney(withdrawals);
+
+        document.getElementById("recordCount").textContent =
+            `${filtered.length} records`;
+
+        if (filtered.length === 0) {
+            body.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    <div class="empty">
+                        <div class="empty-icon">📭</div>
+                        <h3>No transactions found</h3>
+                        <p>Your matching transactions will appear here.</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+            return;
+        }
+
+        body.innerHTML = filtered.map(transaction => {
+            const details = getTransactionDetails(transaction);
+            const isCredit = details.direction === "CREDIT";
+            const amountClass = isCredit ? "amount-credit" : "amount-debit";
+            const iconClass = isCredit ? "credit-bg" : "debit-bg";
+            const statusClass = isCredit ? "status-credit" : "status-debit";
+
+            const sign = isCredit ? "+" : details.direction === "DEBIT" ? "-" : "";
+
+            return `
+            <tr>
+                <td>
+                    <div class="transaction-info">
+                        <div class="transaction-icon ${iconClass}">
+                            ${details.icon}
+                        </div>
+
+                        <div>
+                            <div class="transaction-name">
+                                ${escapeHTML(details.name)}
+                            </div>
+
+                            <div class="transaction-date">
+                                ${formatDate(transaction.date)}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+
+                <td>#${escapeHTML(String(transaction.id ?? "-"))}</td>
+
+                <td class="${amountClass}">
+                    ${sign}${formatMoney(transaction.amount)}
+                </td>
+
+                <td>
+                    ${formatMoney(transaction.currBalance)}
+                </td>
+
+                <td>
+                    <span class="status ${statusClass}">
+                        ${details.direction === "UNKNOWN" ? "RECORDED" : "SUCCESS"}
+                    </span>
+                </td>
+            </tr>
+        `;
+        }).join("");
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    loadHistory();
+</script>
+
+</body>
+</html>
